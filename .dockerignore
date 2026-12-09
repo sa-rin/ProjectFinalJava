@@ -1,0 +1,6 @@
+.git/
+.vscode/
+.idea/
+twd/target/
+twd/uploads/
+*.log
