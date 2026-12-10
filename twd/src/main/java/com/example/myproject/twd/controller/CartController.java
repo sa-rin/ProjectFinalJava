@@ -18,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -58,7 +59,20 @@ public class CartController {
             @RequestParam(required = false, defaultValue = "Default") String color,
             @RequestParam(required = false, defaultValue = "shop") String redirect,
             @RequestHeader(value = "X-Requested-With", required = false) String requestedWith,
-            HttpSession session) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (!(session.getAttribute("userId") instanceof Long)) {
+            if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                        "success", false,
+                        "loginRequired", true,
+                        "redirectUrl", "/login",
+                        "message", "Please sign in before adding items to your cart."
+                ));
+            }
+            redirectAttributes.addFlashAttribute("error", "Please sign in before adding items to your cart.");
+            return "redirect:/login";
+        }
         try {
             CartDto cart = shoppingCartService.addWebItem(session, productId, quantity, color);
             if ("XMLHttpRequest".equalsIgnoreCase(requestedWith)) {
