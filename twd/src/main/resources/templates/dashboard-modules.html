@@ -51,7 +51,7 @@
             <a class="nav-link" th:href="@{/admin/modules/rest-api}" th:classappend="${module == 'rest-api'} ? ' active'"><i class="bi bi-braces me-2"></i>REST API</a>
         </nav>
         <div class="mt-4 pt-3 border-top d-flex align-items-center justify-content-between">
-            <span class="small text-truncate" th:text="${user.fullName != null ? user.fullName : user.username}">Administrator</span>
+            <span class="small text-truncate" th:text="${user.username}">Administrator</span>
             <a class="btn btn-sm btn-outline-danger" th:href="@{/logout}" title="Sign out"><i class="bi bi-box-arrow-right"></i></a>
         </div>
     </aside>
