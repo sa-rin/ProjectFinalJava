@@ -236,12 +236,14 @@
             </div>
             <div class="table-responsive">
                 <table class="table table-hover">
-                    <thead><tr><th>Auction</th><th>Winning bid</th><th>Winner user ID</th><th>Amount</th><th>Awarded at</th></tr></thead>
+                    <thead><tr><th>Auction</th><th>Winning bid</th><th>Winner user ID</th><th>Username</th><th>Amount</th><th>Awarded at</th></tr></thead>
                     <tbody>
-                    <tr th:if="${#lists.isEmpty(managedWinners)}"><td colspan="5" class="text-center muted py-4">No winners have been recorded.</td></tr>
+                    <tr th:if="${#lists.isEmpty(managedWinners)}"><td colspan="6" class="text-center muted py-4">No winners have been recorded.</td></tr>
                     <tr th:each="winner : ${managedWinners}">
                         <td th:text="${winner.auctionId}">1</td><td th:text="${winner.bidId}">1</td>
-                        <td th:text="${winner.userId}">1</td><td th:text="${'$' + winner.amount}">$0</td>
+                        <td th:text="${winner.userId}">1</td>
+                        <td class="fw-semibold" th:text="${winnerUsernames != null and winnerUsernames.containsKey(winner.userId) ? winnerUsernames.get(winner.userId) : '-'}">username</td>
+                        <td th:text="${'$' + winner.amount}">$0</td>
                         <td th:text="${winner.awardedAt}">date</td>
                     </tr>
                     </tbody>

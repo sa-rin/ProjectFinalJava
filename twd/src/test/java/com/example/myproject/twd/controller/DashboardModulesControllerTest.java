@@ -9,7 +9,9 @@ import com.example.myproject.twd.entity.Payment;
 import com.example.myproject.twd.repository.BidRepository;
 import com.example.myproject.twd.repository.CustomerRepository;
 import com.example.myproject.twd.repository.PaymentRepository;
+import com.example.myproject.twd.repository.UserRepository;
 import com.example.myproject.twd.service.AuctionService;
+import com.example.myproject.twd.service.CustomerSyncService;
 import com.example.myproject.twd.service.DashboardDataService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,9 +26,11 @@ import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -51,6 +55,12 @@ class DashboardModulesControllerTest {
 
     @MockitoBean
     private BidRepository bidRepository;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private CustomerSyncService customerSyncService;
 
     @BeforeEach
     void setUp() {
@@ -104,6 +114,10 @@ class DashboardModulesControllerTest {
         winner.setUserId(5L);
         winner.setAmount(new BigDecimal("12.00"));
         when(auctionService.getWinners()).thenReturn(List.of(winner));
+
+        User winnerUser = new User("rin", "rin@example.com", "encoded");
+        winnerUser.setId(5L);
+        when(userRepository.findAllById(any())).thenReturn(List.of(winnerUser));
     }
 
     @Test
@@ -117,6 +131,11 @@ class DashboardModulesControllerTest {
                     .andExpect(view().name("dashboard-modules"))
                     .andExpect(model().attribute("module", module));
         }
+
+        verify(customerSyncService).syncExistingCustomers();
+        mockMvc.perform(get("/admin/modules/winners").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("rin")));
     }
 
     @Test

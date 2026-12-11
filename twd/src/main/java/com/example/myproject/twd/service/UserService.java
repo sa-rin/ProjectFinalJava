@@ -2,6 +2,7 @@ package com.example.myproject.twd.service;
 
 import com.example.myproject.twd.entity.User;
 import com.example.myproject.twd.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -13,10 +14,17 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final CustomerSyncService customerSyncService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public UserService(UserRepository userRepository) {
+        this(userRepository, null);
+    }
+
+    @Autowired
+    public UserService(UserRepository userRepository, CustomerSyncService customerSyncService) {
         this.userRepository = userRepository;
+        this.customerSyncService = customerSyncService;
     }
 
     public String register(User user) {
@@ -31,7 +39,14 @@ public class UserService {
         if (user.getCreatedAt() == null) {
             user.setCreatedAt(LocalDateTime.now());
         }
-        userRepository.save(user);
+        User saved = userRepository.save(user);
+        if (customerSyncService != null && !"ROLE_ADMIN".equalsIgnoreCase(saved.getRole())) {
+            String displayName = saved.getFullName() != null && !saved.getFullName().isBlank()
+                    ? saved.getFullName()
+                    : saved.getUsername();
+            customerSyncService.upsertCustomer(
+                    displayName, saved.getEmail(), saved.getPhoneNumber(), null, null, false);
+        }
         return "success";
     }
 
@@ -77,7 +92,15 @@ public class UserService {
         user.setFullName(fullName != null && !fullName.trim().isEmpty() ? fullName.trim() : null);
         user.setEmail(normalizedEmail);
         user.setPhoneNumber(phoneNumber != null && !phoneNumber.trim().isEmpty() ? phoneNumber.trim() : null);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        if (customerSyncService != null && !"ROLE_ADMIN".equalsIgnoreCase(saved.getRole())) {
+            String displayName = saved.getFullName() != null && !saved.getFullName().isBlank()
+                    ? saved.getFullName()
+                    : saved.getUsername();
+            customerSyncService.upsertCustomer(
+                    displayName, saved.getEmail(), saved.getPhoneNumber(), null, null, true);
+        }
+        return saved;
     }
 
     public void changePassword(Long userId, String currentPassword, String newPassword, String confirmPassword) {

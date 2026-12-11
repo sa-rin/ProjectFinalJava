@@ -13,6 +13,7 @@ import com.example.myproject.twd.repository.OrderRepository;
 import com.example.myproject.twd.repository.PaymentRepository;
 import com.example.myproject.twd.repository.ProductRepository;
 import com.example.myproject.twd.repository.TransactionRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class OrderLifecycleService {
     private final TransactionRepository transactionRepository;
     private final PaymentRepository paymentRepository;
     private final AuctionWinnerRepository auctionWinnerRepository;
+    private final CustomerSyncService customerSyncService;
 
     public OrderLifecycleService(
             OrderRepository orderRepository,
@@ -40,11 +42,24 @@ public class OrderLifecycleService {
             TransactionRepository transactionRepository,
             PaymentRepository paymentRepository,
             AuctionWinnerRepository auctionWinnerRepository) {
+        this(orderRepository, productRepository, transactionRepository, paymentRepository,
+                auctionWinnerRepository, null);
+    }
+
+    @Autowired
+    public OrderLifecycleService(
+            OrderRepository orderRepository,
+            ProductRepository productRepository,
+            TransactionRepository transactionRepository,
+            PaymentRepository paymentRepository,
+            AuctionWinnerRepository auctionWinnerRepository,
+            CustomerSyncService customerSyncService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.transactionRepository = transactionRepository;
         this.paymentRepository = paymentRepository;
         this.auctionWinnerRepository = auctionWinnerRepository;
+        this.customerSyncService = customerSyncService;
     }
 
     @Transactional
@@ -143,6 +158,15 @@ public class OrderLifecycleService {
         payment.setAmount(savedOrder.getTotalAmount());
         payment.setStatus("PENDING");
         paymentRepository.save(payment);
+        if (customerSyncService != null) {
+            customerSyncService.upsertCustomer(
+                    savedOrder.getCustomerName(),
+                    savedOrder.getEmail(),
+                    savedOrder.getPhoneNumber(),
+                    savedOrder.getAddress(),
+                    savedOrder.getCity(),
+                    false);
+        }
         return savedOrder;
     }
 
