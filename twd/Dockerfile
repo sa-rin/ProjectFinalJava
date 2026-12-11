@@ -17,4 +17,4 @@ COPY uploads ./uploads
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Duser.timezone=${APP_TIMEZONE:-Asia/Phnom_Penh} -Dserver.port=${PORT:-8080} -jar app.jar"]
