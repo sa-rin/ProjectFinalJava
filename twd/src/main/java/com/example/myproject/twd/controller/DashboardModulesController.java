@@ -92,12 +92,13 @@ public class DashboardModulesController {
                         .map(AuctionWinner::getUserId)
                         .filter(Objects::nonNull)
                         .collect(Collectors.toSet());
-                Map<Long, String> winnerUsernames = winnerUserIds.isEmpty()
+                Map<Long, String> winnerEmails = winnerUserIds.isEmpty()
                         ? Map.of()
                         : userRepository.findAllById(winnerUserIds).stream()
-                                .collect(Collectors.toMap(User::getId, User::getUsername, (a, b) -> a));
+                                .filter(user -> user.getEmail() != null && !user.getEmail().isBlank())
+                                .collect(Collectors.toMap(User::getId, User::getEmail, (a, b) -> a));
                 model.addAttribute("managedWinners", winners);
-                model.addAttribute("winnerUsernames", winnerUsernames);
+                model.addAttribute("winnerEmails", winnerEmails);
             }
             case "rest-api" -> model.addAttribute("apiBaseUrl", "/api");
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Dashboard module not found");

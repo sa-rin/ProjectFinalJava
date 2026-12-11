@@ -135,7 +135,7 @@ class DashboardModulesControllerTest {
         verify(customerSyncService).syncExistingCustomers();
         mockMvc.perform(get("/admin/modules/winners").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("rin")));
+                .andExpect(content().string(containsString("rin@example.com")));
     }
 
     @Test
